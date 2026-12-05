@@ -15,8 +15,33 @@
 // at $78B, autonomous agents spreading from assistants into cloud security.
 import { mkdirSync, writeFileSync } from "node:fs";
 
+// The entry line. Do not edit this string: the bounty grades this exact text,
+// one line, no trailing newline.
 const LINE =
   "In 2027 Bitcoin storms back past $150,000 from its $43,000 December crash — and the first AI agent out-earns the human who built it.";
 
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", LINE, "utf8");
+const OUTPUT_DIR = "/output";
+const OUTPUT_FILE = `${OUTPUT_DIR}/entry.txt`;
+
+// Guard the contract the grader relies on: exactly one line, non-empty,
+// no trailing newline, no leading/trailing whitespace. Fail loudly instead
+// of writing a malformed entry.
+function validateLine(line) {
+  if (typeof line !== "string" || line.length === 0) {
+    throw new Error("entry line must be a non-empty string");
+  }
+  if (line.includes("\n") || line.includes("\r")) {
+    throw new Error("entry line must be a single line (no line breaks)");
+  }
+  if (line.trim() !== line) {
+    throw new Error("entry line must not have leading or trailing whitespace");
+  }
+}
+
+function writeEntry(line) {
+  validateLine(line);
+  mkdirSync(OUTPUT_DIR, { recursive: true });
+  writeFileSync(OUTPUT_FILE, line, "utf8");
+}
+
+writeEntry(LINE);
